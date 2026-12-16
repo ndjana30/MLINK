@@ -105,47 +105,62 @@ public class AuthenticationService {
 
 @Transactional(rollbackOn = Exception.class)
 public AuthenticationResponse Mockregister(RegisterRequest request) {
+//    for (User user : userRepository.findAll()) {
+//        if (user.getUsername().equals(request.getEmail())) {
+//            return AuthenticationResponse.builder().token(null).message("Username is already taken!").build();
+//        }
+//
+//    }
 
-    var user = User.builder()
-            .firstname(request.getFirstName())
-            .lastname(request.getLastName())
-            .email(request.getEmail())
-            .password(passwordEncoder.encode(request.getPassword()))
-            .role(Role.USER)
-            .phoneNumber(request.getPhoneNumber())
-            .accountType(request.getAccountType())
-            .region(request.getRegion())
-            .country(request.getCountry())
-            .town(request.getTown())
-            .spotifyLink(request.getSpotifyLink())
-            .youtubeLink(request.getYoutubeLink())
-            .Sex(request.getSex())
-            .verified(false)
-            .build();
+    Optional<User> u = userRepository.findByEmail(request.getEmail());
+    if(u.isPresent()) {
+        return AuthenticationResponse.builder()
+                .token(null)
+                .message("Username is already taken!")
+                .build();
+    }
+    else {
+        var user = User.builder()
+                .firstname(request.getFirstName())
+                .lastname(request.getLastName())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.USER)
+                .phoneNumber(request.getPhoneNumber())
+                .accountType(request.getAccountType())
+                .region(request.getRegion())
+                .country(request.getCountry())
+                .town(request.getTown())
+                .spotifyLink(request.getSpotifyLink())
+                .youtubeLink(request.getYoutubeLink())
+                .Sex(request.getSex())
+                .verified(false)
+                .build();
 
-    var profile = Profile.builder()
-            .user(user)
-            .build();
-    user.setProfile(profile);
+        var profile = Profile.builder()
+                .user(user)
+                .build();
+        user.setProfile(profile);
 
-    var gallery = Gallerie.builder()
-            .user(user)
-            .build();
-    user.setGallerie(gallery);
+        var gallery = Gallerie.builder()
+                .user(user)
+                .build();
+        user.setGallerie(gallery);
 
-    var bio = Biographie.builder()
-            .text("Nouvelle(New) BIO")
-            .user(user)
-            .build();
-    user.setBiographie(bio);
+        var bio = Biographie.builder()
+                .text("Nouvelle(New) BIO")
+                .user(user)
+                .build();
+        user.setBiographie(bio);
 
-    userRepository.save(user);
-    profileRepo.save(profile);
+        userRepository.save(user);
+        profileRepo.save(profile);
 
-    return AuthenticationResponse.builder()
-            .token(null)
-            .message("OTP_SENT")
-            .build();
+        return AuthenticationResponse.builder()
+                .token(null)
+                .message("OTP_SENT")
+                .build();
+    }
 }
 
 public ResponseEntity<AuthenticationResponse> sendFailedResponse()
