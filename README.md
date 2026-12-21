@@ -188,7 +188,33 @@ This document provides comprehensive documentation for all REST API endpoints de
 - **Authentication Method:** Extracts from `SecurityContextHolder`
 - **Notes:** Converts media byte arrays to string format for response
 
-#### 8. Add Artist Genres
+#### 8. View User Details
+- **Method:** `GET`
+- **Endpoint:** `/api/v1/posts/user-details`
+- **Handler:** `Rest.getUserDetails()`
+- **Description:** Retrieves all user data from user object, except profile image and cover video
+- **Request Parameters:** None
+- **Response:** HTTP 200 OK with list of media objects
+- **Response Body:** `User Object` (ResponseEntity of user data)
+- **Error Handling:**
+  - Returns HTTP 403 "User not connected
+- **Security:** Requires JWT authentication
+- **Authentication Method:** Extracts from `SecurityContextHolder`
+
+#### 9. View User Profile details
+- **Method:** `GET`
+- **Endpoint:** `/api/v1/posts/user-profile`
+- **Handler:** `Rest.getUserProfile()`
+- **Description:** Retrieves all user profile data from user object, like profile image, cover video, music genres
+- **Request Parameters:** None
+- **Response:** HTTP 200 OK with list of Profile media objects and a list of genres
+- **Response Body:** `User Object` (ResponseEntity of user data)
+- **Error Handling:**
+  - Returns HTTP 403 "User not connected
+- **Security:** Requires JWT authentication
+- **Authentication Method:** Extracts from `SecurityContextHolder`
+
+#### 10. Add Artist Genres
 - **Method:** `POST`
 - **Endpoint:** `/api/v1/posts/modifyArtist-genres`
 - **Handler:** `Rest.ViewGallery()`
@@ -202,7 +228,7 @@ This document provides comprehensive documentation for all REST API endpoints de
 - **Authentication Method:** Extracts from `SecurityContextHolder`
 - **Notes:** Converts media byte arrays to string format for response
 
-#### 9. Add Structure Genres
+#### 11. Add Structure Genres
 - **Method:** `POST`
 - **Endpoint:** `/api/v1/posts/modifyProfessional-genres`
 - **Handler:** `Rest.ViewGallery()`
@@ -221,7 +247,7 @@ This document provides comprehensive documentation for all REST API endpoints de
 
 ### Base Path: `/api/v1/test`
 
-#### 8. Create Mock User (Rate Limiting Test)
+#### 12. Create Mock User (Rate Limiting Test)
 - **Method:** `GET`
 - **Endpoint:** `/api/v1/test/username`
 - **Handler:** `Controller.createMockUser(String apiKey)`

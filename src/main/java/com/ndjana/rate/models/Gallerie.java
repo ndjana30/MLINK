@@ -26,8 +26,6 @@ public class Gallerie
     @OneToOne
     private User user;
 
-
-
     public void addMedia(Media media)
     {
         medias.add(media);

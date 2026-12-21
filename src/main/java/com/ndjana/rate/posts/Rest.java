@@ -2,6 +2,7 @@ package com.ndjana.rate.posts;
 
 import com.ndjana.rate.models.*;
 import com.ndjana.rate.repositories.*;
+import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,7 @@ public class Rest {
     private final ProfileRepo profileRepo;
     private final GalleryRepo galleryRepo;
     private final MediaRepository mediaRepository;
+    private final ProfileRequest profileRequest;
 
 
     @PostMapping("create-bio")
@@ -49,11 +51,9 @@ public class Rest {
 
     }
 
-    @PostMapping("modify-profile")
+    @PutMapping("modify-profile")
     public Object modifyProfile(
-            @RequestParam("profile_picture")MultipartFile profile_picture,
-            @RequestParam("cover_video")MultipartFile cover_video,
-            @RequestParam("musical_genres") String[] musical_genres
+            @RequestBody ProfileRequest profileRequest
     )
     {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -63,11 +63,12 @@ public class Rest {
         Optional<User> user  = userRepository.findByEmail(userDetails.getUsername());
         if (user.isPresent())
         {
+
             try{
                 Profile profile = user.get().getProfile();
-                profile.setProfile_picture(profile_picture.getBytes());
-                profile.setCover_video(cover_video.getBytes());
-                profile.setMusical_genres(Arrays.stream(musical_genres).toList());
+                profile.setProfile_picture(profileRequest.getProfile_picture());
+                profile.setCover_video(profileRequest.getCover_video());
+                profile.setMusical_genres(profileRequest.getMusical_genres());
                 profile.setUser(user.get());
                 profileRepo.save(profile);
                 return new ResponseEntity<>("Profile updated", HttpStatus.OK);
@@ -81,7 +82,7 @@ public class Rest {
         return new ResponseEntity<>("User not authenticated",HttpStatus.FORBIDDEN);
     }
 
-    @PostMapping("gallery-modify")
+    @PutMapping("gallery-modify")
     @Transactional
     public ResponseEntity<?> modifyGallery(@RequestParam("medias") MultipartFile[] data) throws IOException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -90,6 +91,7 @@ public class Rest {
         }
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        assert userDetails != null;
         Optional<User> user = userRepository.findByEmail(userDetails.getUsername());
 
         if (user.isPresent()) {
@@ -188,5 +190,44 @@ public class Rest {
         }
         return new ResponseEntity<>("User not authenticated",HttpStatus.FORBIDDEN);
     }
+    @GetMapping("user-details")
+    public ResponseEntity<?> getUserDetails()
+    {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assert authentication != null;
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        assert userDetails != null;
+        Optional<User> user = userRepository.findByEmail(userDetails.getUsername());
+        if (user.isPresent())
+        {
+
+            return new ResponseEntity<>(user.get(),HttpStatus.OK);
+        }
+        else{
+            return new ResponseEntity<>("user not connected or user unknown",HttpStatus.FORBIDDEN);
+        }
+    }
+
+    @GetMapping("user-profile")
+    public ResponseEntity<?> getUserProfile()
+    {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assert authentication != null;
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        assert userDetails != null;
+        Optional<User> user = userRepository.findByEmail(userDetails.getUsername());
+        if (user.isPresent())
+        {
+
+            return new ResponseEntity<>(user.get().getProfile(),HttpStatus.OK);
+        }
+        else{
+            return new ResponseEntity<>("user not connected or user unknown",HttpStatus.FORBIDDEN);
+        }
+    }
+
+
 
 }

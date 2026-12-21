@@ -19,10 +19,11 @@ public class Profile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    @Column(columnDefinition = "BYTEA")
+    @Column(columnDefinition = "BYTEA",nullable = true)
     private byte[] profile_picture;
-    @Column(columnDefinition = "BYTEA")
+    @Column(columnDefinition = "BYTEA",nullable = true)
     private byte[] cover_video;
+    @Column(nullable = true)
     private List<String> musical_genres = new ArrayList<>();
     @OneToOne(mappedBy = "profile")
     private User user;
