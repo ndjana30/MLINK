@@ -21,8 +21,11 @@ public class OtpService {
     @Value("${twilio.account-sid:}")
     private String twilioAccountSid;
 
-    @Value("${twilio.auth-token:}")
-    private String twilioAuthToken;
+    @Value("${twilio.api-key-sid:}")
+    private String twilioApiKeySid;
+
+    @Value("${twilio.api-key-secret:}")
+    private String twilioApiKeySecret;
 
     @Value("${twilio.phone-number:}")
     private String twilioPhoneNumber;
@@ -46,25 +49,27 @@ public class OtpService {
         otpRepository.save(otp);
 
         // Only attempt to send SMS if Twilio config exists. If left blank, skip sending (so tests can run without Twilio credentials).
-        if (twilioAccountSid != null && !twilioAccountSid.isBlank()
-                && twilioAuthToken != null && !twilioAuthToken.isBlank()
-                && twilioPhoneNumber != null && !twilioPhoneNumber.isBlank()
-                && phoneNumber != null && !phoneNumber.isBlank()) {
+       if (twilioAccountSid != null && !twilioAccountSid.isBlank()
+        && twilioApiKeySid != null && !twilioApiKeySid.isBlank()
+        && twilioApiKeySecret != null && !twilioApiKeySecret.isBlank()
+        && twilioPhoneNumber != null && !twilioPhoneNumber.isBlank()
+        && phoneNumber != null && !phoneNumber.isBlank()) {
             try {
-                Twilio.init(twilioAccountSid, twilioAuthToken);
-                Message.creator(new PhoneNumber(phoneNumber), new PhoneNumber(twilioPhoneNumber), "Your verification code is: " + code)
-                        .create();
-                return AuthenticationResponse.builder()
-                        .token(null)
-                        .message("OTP_SENT")
-                        .build();
-            } catch (Exception e) {
-                // Log the error; do not fail registration because SMS couldn't be sent
-                System.err.println("Failed to send OTP via Twilio: " + e.getMessage());
-                throw new IllegalStateException("Failed to send OTP via Twilio", e);
-
-            }
-        } else {
+        Twilio.init(twilioApiKeySid, twilioApiKeySecret, twilioAccountSid);
+        Message.creator(
+                new PhoneNumber(phoneNumber),
+                new PhoneNumber(twilioPhoneNumber),
+                "Your verification code is: " + code
+        ).create();
+        return AuthenticationResponse.builder()
+                .token(null)
+                .message("OTP_SENT")
+                .build();
+    } catch (Exception e) {
+        System.err.println("Failed to send OTP via Twilio: " + e.getMessage());
+        throw new IllegalStateException("Failed to send OTP via Twilio", e);
+    }
+}else {
             // For local development without Twilio configured, print the OTP to logs so tester can use it.
             System.out.println("[OTP] To=" + phoneNumber + " code=" + code);
         }
