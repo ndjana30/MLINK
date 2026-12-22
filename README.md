@@ -26,7 +26,7 @@ This document provides comprehensive documentation for all REST API endpoints de
 - GET Mappings: 2
 - POST Mappings: 5
 
-**Base URL:** `https://two026-jtw-authentication-rate-limiting.onrender.com`
+**Base URL:** `https://mlink-qas8.onrender.com`
 
 ---
 
