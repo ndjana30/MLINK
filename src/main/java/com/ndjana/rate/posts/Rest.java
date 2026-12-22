@@ -1,5 +1,6 @@
 package com.ndjana.rate.posts;
 
+import com.ndjana.rate.auth.ProfileResponse;
 import com.ndjana.rate.auth.UserResponse;
 import com.ndjana.rate.models.*;
 import com.ndjana.rate.repositories.*;
@@ -242,7 +243,12 @@ public class Rest {
         if (user.isPresent())
         {
 
-            return new ResponseEntity<>(user.get().getProfile(),HttpStatus.OK);
+            return new ResponseEntity<>(ProfileResponse.builder()
+                    .cover_video(user.get().getProfile().getCover_video())
+                    .musical_genres(user.get().getProfile().getMusical_genres())
+                    .profile_picture(user.get().getProfile().getProfile_picture())
+                    .id(user.get().getProfile().getId())
+                    .build(),HttpStatus.OK);
         }
         else{
             return new ResponseEntity<>("user not connected or user unknown",HttpStatus.FORBIDDEN);
