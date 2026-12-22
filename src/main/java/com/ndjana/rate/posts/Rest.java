@@ -25,8 +25,7 @@ public class Rest {
     private final UserRepository userRepository;
     private final ProfileRepo profileRepo;
     private final GalleryRepo galleryRepo;
-    private final MediaRepository mediaRepository;
-    private final ProfileRequest profileRequest;
+
 
 
     @PostMapping("create-bio")
