@@ -1,5 +1,6 @@
 package com.ndjana.rate.posts;
 
+import com.ndjana.rate.auth.UserResponse;
 import com.ndjana.rate.models.*;
 import com.ndjana.rate.repositories.*;
 import jakarta.annotation.Nullable;
@@ -201,7 +202,29 @@ public class Rest {
         if (user.isPresent())
         {
 
-            return new ResponseEntity<>(user.get(),HttpStatus.OK);
+            return new ResponseEntity<>(
+                    UserResponse.builder()
+                            .accountType(user.get().getAccountType())
+                            .ApiKey(user.get().getApiKey())
+                            .artistGenres(user.get().getArtistGenres())
+                            .biographie(user.get().getBiographie())
+                            .country(user.get().getCountry())
+                            .email(user.get().getUsername())
+                            .firstname(user.get().getFirstname())
+                            .id(user.get().getId())
+                            .lastname(user.get().getLastname())
+                            .phoneNumber(user.get().getPhoneNumber())
+                            .professionalGenres(user.get().getProfessionalGenres())
+                            .region(user.get().getRegion())
+                            .Sex(user.get().getSex())
+                            .spotifyLink(user.get().getSpotifyLink())
+                            .structureName(user.get().getStructureName())
+                            .structureWebSite(user.get().getStructureWebSite())
+                            .town(user.get().getTown())
+                            .yearsOfExperience(user.get().getYearsOfExperience())
+                            .youtubeLink(user.get().getYoutubeLink())
+                            .build()
+                    ,HttpStatus.OK);
         }
         else{
             return new ResponseEntity<>("user not connected or user unknown",HttpStatus.FORBIDDEN);
