@@ -34,89 +34,17 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final OtpService otpService;
     private final UserRepository userRepository;
-    private final GalleryRepo galleryRepo;
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
-
-//    @Transactional(rollbackOn = Exception.class)
-//    public AuthenticationResponse register(RegisterRequest request) {
-//
-//        var user = User.builder()
-//                .firstname(request.getFirstName())
-//                .lastname(request.getLastName())
-//                .email(request.getEmail())
-//                .password(passwordEncoder.encode(request.getPassword()))
-//                .role(Role.USER)
-//                .phoneNumber(request.getPhoneNumber())
-//                .accountType(request.getAccountType())
-//                .region(request.getRegion())
-//                .country(request.getCountry())
-//                .town(request.getTown())
-//                .spotifyLink(request.getSpotifyLink())
-//                .youtubeLink(request.getYoutubeLink())
-//                .Sex(request.getSex())
-//                .verified(false)
-//                .build();
-//
-//        try{
-//            otpService.generateAndSendOtp(request.getEmail(), request.getPhoneNumber());
-//
-//        }catch (Exception e){
-//            log.error("Failed to generate or send OTP for : {}",request.getEmail(),e);
-//            return AuthenticationResponse.builder()
-//                    .token("null")
-//                    .message("OTP FAILED")
-//                    .build();
-//        }
-//
-//        var profile = Profile.builder()
-//                .user(user)
-//                .build();
-////                profileRepo.save(profile);
-//        user.setProfile(profile);
-//        System.out.println("set user profile");
-//
-//        var gallery = Gallerie.builder()
-//                .user(user)
-//                .build();
-//        user.setGallerie(gallery);
-//        System.out.println("set user gallery");
-//
-//        var bio = Biographie.builder()
-//                .text("Nouvelle(New) BIO")
-//                .user(user)
-//                .build();
-//        user.setBiographie(bio);
-//        System.out.println("set user bio");
-//        userRepository.save(user);
-//        System.out.println("persisted user");
-//        profileRepo.save(profile);
-//        System.out.println("persisted profile");
-//
-//        return AuthenticationResponse.builder()
-//                .token(null)
-//                .message("OTP_SENT")
-//                .build();
-////userRepository.save(user);
-//
-//// Assign profile to user
-//
-//
-//    }
 
 @Transactional(rollbackOn = Exception.class)
 public AuthenticationResponse Mockregister(RegisterRequest request) {
-//    for (User user : userRepository.findAll()) {
-//        if (user.getUsername().equals(request.getEmail())) {
-//            return AuthenticationResponse.builder().token(null).message("Username is already taken!").build();
-//        }
-//
-//    }
 
     Optional<User> u = userRepository.findByEmail(request.getEmail());
-    if(u.isPresent()) {
+    Optional<User> u2 = userRepository.findByPhoneNumber(request.getPhoneNumber());
+    if(u.isPresent() || u2.isPresent()) {
         return AuthenticationResponse.builder()
                 .token(null)
-                .message("Username is already taken!")
+                .message("Username or phone number already taken!")
                 .build();
     }
     else {
@@ -152,7 +80,7 @@ public AuthenticationResponse Mockregister(RegisterRequest request) {
                 .user(user)
                 .build();
         user.setBiographie(bio);
-
+        sendOtpThenSaveAll(request);
         userRepository.save(user);
         profileRepo.save(profile);
 
@@ -190,10 +118,10 @@ public ResponseEntity<AuthenticationResponse> sendFailedResponse()
                     otpService.generateAndSendOtp(request.getEmail(), request.getPhoneNumber());
                     return request; // passes request forward only if OTP succeeded
                 }, executor)
-                .thenApplyAsync(req -> {
-                    AuthenticationResponse authResponse = Mockregister(req);
-                    return ResponseEntity.ok(authResponse);
-                }, executor)
+                .thenApplyAsync(req -> new ResponseEntity<>(AuthenticationResponse.builder()
+                        .token(null)
+                        .message("OTP_SENT")
+                        .build(),HttpStatus.BAD_REQUEST), executor)
                 .exceptionally(ex -> {
                     Throwable cause = (ex instanceof CompletionException && ex.getCause() != null)
                             ? ex.getCause()

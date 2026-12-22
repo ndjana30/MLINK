@@ -31,7 +31,7 @@ public class AuthenticationController {
             @RequestBody RegisterRequest request
     )
     {
-        return service.sendOtpThenSaveAll(request);
+        return service.Mockregister(request);
     }
 
     @PostMapping("authenticate")
