@@ -43,8 +43,8 @@ public class AuthenticationController {
     }
 
     @PostMapping("verify-otp")
-    public ResponseEntity<AuthenticationResponse> verifyOtp(@RequestBody VerifyOtpRequest request) {
-        return ResponseEntity.ok(service.verifyOtp(request));
+    public AuthenticationResponse verifyOtp(@RequestBody VerifyOtpRequest request) {
+        return service.verifyOtp(request));
     }
 
 
