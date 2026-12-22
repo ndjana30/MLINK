@@ -207,7 +207,6 @@ public class Rest {
                             .accountType(user.get().getAccountType())
                             .ApiKey(user.get().getApiKey())
                             .artistGenres(user.get().getArtistGenres())
-                            .biographie(user.get().getBiographie())
                             .country(user.get().getCountry())
                             .email(user.get().getUsername())
                             .firstname(user.get().getFirstname())

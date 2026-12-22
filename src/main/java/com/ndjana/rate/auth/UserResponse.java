@@ -37,8 +37,7 @@ public class UserResponse {
         private String phoneNumber;
         private List<ProfessionalGenre> professionalGenres= new ArrayList<>();
         private List<ArtistGenre> artistGenres= new ArrayList<>();
-        private Gallerie gallerie;
-        private Biographie biographie;
+        
 
 
 }
